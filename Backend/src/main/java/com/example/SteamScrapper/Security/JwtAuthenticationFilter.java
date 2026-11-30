@@ -19,6 +19,7 @@ import java.util.Optional;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
     private final JwtService jwtService;
     private final UsuarioRepository usuarioRepository;
 
@@ -30,7 +31,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
-        return path.startsWith("/auth/");   // login, register, etc.
+        return "OPTIONS".equalsIgnoreCase(request.getMethod())
+                || path.startsWith("/auth/")
+                || path.equals("/error");
     }
 
     @Override
@@ -38,36 +41,45 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-
         String header = request.getHeader("Authorization");
 
-        if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7);
-
-            boolean valido = jwtService.tokenValido(token);
-
-            if (valido) {
-                String email = jwtService.getEmail(token);
-                Long idUsuario = jwtService.getUsuarioId(token);
-
-                Optional<Usuario> usuarioOpt = usuarioRepository.findById(idUsuario);
-
-                if (usuarioOpt.isPresent()) {
-                    Usuario usuario = usuarioOpt.get();
-
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    usuario,
-                                    null,
-                                    List.of(new SimpleGrantedAuthority("ROLE_USER"))
-                            );
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
-            }
-        } else {
-            System.out.println("⚠️ [JWT] Sem header Authorization");
+        if (header == null || !header.startsWith("Bearer ")) {
+            System.out.println("⚠️ [JWT] Sem header Authorization em " + request.getRequestURI());
+            filterChain.doFilter(request, response);
+            return;
         }
+
+        String token = header.substring(7).trim();
+
+        if (!jwtService.tokenValido(token)) {
+            System.out.println("❌ [JWT] Token inválido ou expirado em " + request.getRequestURI());
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        Long idUsuario = jwtService.getUsuarioId(token);
+        if (idUsuario == null) {
+            System.out.println("❌ [JWT] Claim usuarioId ausente no token");
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        Optional<Usuario> usuarioOpt = usuarioRepository.findById(idUsuario);
+        if (usuarioOpt.isEmpty()) {
+            System.out.println("❌ [JWT] Usuário não encontrado no banco para ID: " + idUsuario);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        Usuario usuario = usuarioOpt.get();
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(
+                        usuario,
+                        null,
+                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                );
+        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
 
         filterChain.doFilter(request, response);
     }

@@ -1,21 +1,82 @@
-<h1>Xerecão gravações</h1>
-<h1>Olá nome usuário</h1>
+<section class="ofertas-container">
+  <div class="barra-busca">
+    <input
+      type="text"
+      [value]="urlWishlist"
+      (input)="urlWishlist = $any($event.target).value"
+      placeholder="URL da wishlist da Steam"
+      [disabled]="carregando()"
+    />
+    <button type="button" (click)="buscarOfertas()" [disabled]="carregando()">
+      {{ carregando() ? 'Analisando...' : 'Buscar ofertas' }}
+    </button>
+  </div>
 
-<h2>Promoções atuais</h2>
+  @if (erro()) {
+    <p class="alerta-erro">{{ erro() }}</p>
+  }
 
-<table>
-  <tr>
-    <th>Nome jogo</th>
-    <th>Foto jogo</th>
-    <th>Preço cheio</th>
-    <th>Preço atual</th>
-    <th>É um preço histórico?</th>
-  </tr>
-  <tr>
-    <td>FF7</td>
-    <td>deixo essa porra?</td>
-    <td>R$ 300,00</td>
-    <td>R$ 100,00</td>
-    <td>Não</td>
-  </tr>
-</table>
+  @if (carregando()) {
+    <p class="status">Raspeando wishlist e analisando histórico de preços...</p>
+  }
+
+  @if (!carregando() && !erro() && jogos().length === 0) {
+    <p class="status">Nenhuma oferta carregada no momento.</p>
+  }
+
+  <div class="grid-cards">
+    @for (jogo of jogos(); track jogo.urlOferta || jogo.nome) {
+      <article class="card-jogo" [class.card-reajuste]="jogo.reajustePreco">
+        <header class="card-topo">
+          <h3>
+            @if (jogo.urlJogoSteam) {
+              <a [href]="jogo.urlJogoSteam" target="_blank" rel="noopener noreferrer">
+                {{ jogo.nome }}
+              </a>
+            } @else {
+              {{ jogo.nome }}
+            }
+          </h3>
+          <span class="badge-desconto">-{{ jogo.descontoAtual }}%</span>
+        </header>
+
+        <div class="precos">
+          <strong class="preco-atual">
+            {{ jogo.precoAtual !== null ? (jogo.precoAtual | currency:'BRL':'symbol':'1.2-2':'pt-BR') : 'N/D' }}
+          </strong>
+          @if (jogo.precoCheioAtual !== null) {
+            <span class="preco-cheio">
+              {{ jogo.precoCheioAtual | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+            </span>
+          }
+        </div>
+
+        <p class="historico">
+          Menor histórico:
+          <strong>
+            {{ jogo.menorPrecoHistorico !== null ? (jogo.menorPrecoHistorico | currency:'BRL':'symbol':'1.2-2':'pt-BR') : 'N/D' }}
+          </strong>
+        </p>
+
+        @if (jogo.reajustePreco) {
+          <span class="badge-alerta">Reajuste forte detectado</span>
+        }
+
+        <p class="diagnostico">{{ jogo.diagnostico }}</p>
+
+        <footer class="acoes">
+          @if (jogo.urlJogoSteam) {
+            <a [href]="jogo.urlJogoSteam" target="_blank" rel="noopener noreferrer" class="btn-link">
+              Abrir na Steam
+            </a>
+          }
+          @if (jogo.urlOferta) {
+            <a [href]="jogo.urlOferta" target="_blank" rel="noopener noreferrer" class="btn-link secundario">
+              Ver oferta (ITAD)
+            </a>
+          }
+        </footer>
+      </article>
+    }
+  </div>
+</section>

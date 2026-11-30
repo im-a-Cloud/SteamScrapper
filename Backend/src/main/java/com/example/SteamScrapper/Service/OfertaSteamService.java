@@ -42,7 +42,7 @@ public class OfertaSteamService {
     ) {}
 
     /**
-     * Fluxo 1: Analisa uma ou mais URLs do IsThereAnyDeal (ex.: uso avulso / TesteIsoladoJogos).
+     * Cenário 1: Analisa uma ou mais URLs do IsThereAnyDeal (ex.: uso avulso / TesteIsoladoJogos).
      */
     public List<AnalisePrecoSteam> analisarUrlsIsThereAnyDeal(List<String> urlsIsThereAnyDeal) {
         List<AnalisePrecoSteam> resultados = new ArrayList<>();
@@ -86,7 +86,7 @@ public class OfertaSteamService {
     }
 
     /**
-     * Fluxo 2: Lê a wishlist da Steam, ignora jogos sem desconto e analisa os elegíveis no IsThereAnyDeal.
+     * Cenário 2: Lê a wishlist do Usuário da Steam
      */
     public List<ResultadoAnaliseJogo> analisarWishlistSteam(String urlWishlistSteam) {
         Map<String, JogoWishlistExtraido> jogos = new LinkedHashMap<>();

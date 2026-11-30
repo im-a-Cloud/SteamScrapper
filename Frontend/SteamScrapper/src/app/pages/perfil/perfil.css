@@ -1,0 +1,122 @@
+.ofertas-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.barra-busca {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.barra-busca input {
+  flex: 1;
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+}
+
+.barra-busca button {
+  padding: 0.6rem 1.1rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.card-jogo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.card-reajuste {
+  border-color: #f59e0b;
+}
+
+.card-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.card-topo h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.badge-desconto {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.badge-alerta {
+  align-self: flex-start;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.precos {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.preco-cheio {
+  text-decoration: line-through;
+  opacity: 0.65;
+  font-size: 0.9rem;
+}
+
+.historico,
+.diagnostico {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.alerta-erro {
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+.acoes {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-link {
+  text-decoration: none;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.btn-link.secundario {
+  background: #e2e8f0;
+  color: #0f172a;
+}
