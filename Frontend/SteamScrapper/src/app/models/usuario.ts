@@ -7,4 +7,6 @@ export interface Usuario{
     senha: string;
 
     linkSteam: string;
+
+    notificacoesEmail: boolean
 }

@@ -1,5 +1,7 @@
 package com.example.SteamScrapper;
 
+import com.example.SteamScrapper.Model.DTO.AnalisePrecoSteam;
+import com.example.SteamScrapper.Model.DTO.OfertaSteamBruta;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
@@ -27,34 +29,9 @@ public class TesteIsoladoJogos {
     // Limiar para suspeitar que o menor histórico é de preço antiga (reajuste forte)
     private static final int LIMIAR_DESCONTO_ANOMALO_PCT = 85;
 
-    public record OfertaSteamBruta(
-            String urlOferta,
-            String loja,
-            String tipoPromocao,
-            String menorPrecoHistorico,
-            String descontoHistoricoExplicito,
-            String diferencaMenorPreco,
-            String descontoAtual,
-            String tempoRestante,
-            String precoAtual,
-            String precoCheioExibido
-    ) {}
-
-    public record AnalisePrecoSteam(
-            String urlOferta,
-            BigDecimal precoAtual,
-            BigDecimal precoCheioAtual,
-            int descontoAtualPct,
-            BigDecimal menorPrecoHistorico,
-            int descontoHistoricoPct,
-            boolean descontoHistoricoEstimado,
-            boolean houveReajusteForte,
-            String observacao
-    ) {}
-
     public static void main(String[] args) {
         List<String> urlsTeste = List.of(
-                "https://isthereanydeal.com/game/yakuza-5-remastered/info/"
+                "https://isthereanydeal.com/game/dark-souls-iii/info/"
         );
         //apenas lê a URL sem abrir o navegador
         boolean headless = true;

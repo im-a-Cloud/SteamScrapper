@@ -6,4 +6,5 @@ import { Cadastro } from './pages/cadastro/cadastro';
 export const routes: Routes = [
     {path: 'cadastro', component: Cadastro},
     {path: 'login', component: Login },
+    {path: 'perfil', component: Perfil}
 ];

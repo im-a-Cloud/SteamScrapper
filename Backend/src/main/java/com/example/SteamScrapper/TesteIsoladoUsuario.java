@@ -1,5 +1,7 @@
 package com.example.SteamScrapper;
 
+import com.example.SteamScrapper.Model.DTO.AnalisePrecoSteam;
+import com.example.SteamScrapper.Model.DTO.OfertaSteamBruta;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
@@ -9,7 +11,6 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
-import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import java.math.BigDecimal;
@@ -33,35 +34,10 @@ public class TesteIsoladoUsuario {
     // Limiar para suspeitar que o menor histórico é de preço antiga (reajuste forte)
     private static final int LIMIAR_DESCONTO_ANOMALO_PCT = 85;
 
-    public record OfertaSteamBruta(
-            String urlOferta,
-            String loja,
-            String tipoPromocao,
-            String menorPrecoHistorico,
-            String descontoHistoricoExplicito,
-            String diferencaMenorPreco,
-            String descontoAtual,
-            String tempoRestante,
-            String precoAtual,
-            String precoCheioExibido
-    ) {}
-
-    public record AnalisePrecoSteam(
-            String urlOferta,
-            BigDecimal precoAtual,
-            BigDecimal precoCheioAtual,
-            int descontoAtualPct,
-            BigDecimal menorPrecoHistorico,
-            int descontoHistoricoPct,
-            boolean descontoHistoricoEstimado,
-            boolean houveReajusteForte,
-            String observacao
-    ) {}
-
-    record JogoExtraido(String chave, String nome) {}
+    record JogoExtraido(String chave, String nome, int descontoWishlistPct) {}
 
     public static void main(String[] args) {
-        List <String> listaLinksJogosITAD = new ArrayList<>();
+        List<String> listaLinksJogosITAD = new ArrayList<>();
         String urlWlSteam = "https://store.steampowered.com/wishlist/id/Nyx_LL/?sort=discount";
         Map<String, JogoExtraido> jogos = new LinkedHashMap<>();
 
@@ -115,10 +91,9 @@ public class TesteIsoladoUsuario {
             }
 
             for (var j : jogos.values()) {
-                List<String> encontrados = new ArrayList<>();
-
-                System.out.println("Nome jogo: "+ j.nome());
-
+                if (j.descontoWishlistPct() <= 0) {
+                    continue;
+                }
                 String slugDoJogo = transformarNomeEmLink(j.nome());
                 if (!slugDoJogo.isBlank()) {
                     String urlIsThereAnyDeal = "https://isthereanydeal.com/game/" + slugDoJogo + "/info/";
@@ -128,9 +103,8 @@ public class TesteIsoladoUsuario {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        //apenas lê a URL sem abrir o navegador
+
         boolean headless = true;
-        //cria o playwright que vai abrir e ler a página no modo headless
         try (Playwright playwright = Playwright.create();
              Browser browser = playwright.chromium().launch(
                      new BrowserType.LaunchOptions().setHeadless(headless)
@@ -144,11 +118,11 @@ public class TesteIsoladoUsuario {
 
                 page.navigate(urlAlvo, new Page.NavigateOptions().setWaitUntil(WaitUntilState.NETWORKIDLE));
                 page.waitForTimeout(1000);
-                //pegar o gráfico de preços do jogo
+
                 Document doc = Jsoup.parse(page.content());
                 Elements linhas = doc.select("a.row");
-                //leva em conta somente ofertas na steam
                 boolean encontrouSteam = false;
+
                 for (Element linha : linhas) {
                     OfertaSteamBruta bruta = extrairOfertaSteam(linha);
                     if (bruta == null) {
@@ -157,6 +131,9 @@ public class TesteIsoladoUsuario {
                     encontrouSteam = true;
 
                     AnalisePrecoSteam analise = analisarPrecosSteam(bruta);
+                    if (analise.descontoAtualPct() <= 0) {
+                        continue;
+                    }
                     imprimirAnalise(bruta, analise);
                 }
 
@@ -178,19 +155,16 @@ public class TesteIsoladoUsuario {
         int descontoAtualPct = descontoEmNumero(bruta.descontoAtual());
         int descontoHistoricoExplicitoPct = descontoEmNumero(bruta.descontoHistoricoExplicito());
 
-        // Preço Cheio Atual Real
         if (precoCheio == null && precoAtual != null) {
             if (descontoAtualPct > 0 && descontoAtualPct < 100) {
                 BigDecimal fator = BigDecimal.valueOf(100 - descontoAtualPct)
                         .divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
                 precoCheio = precoAtual.divide(fator, 2, RoundingMode.HALF_UP);
             } else {
-                // Sem desconto ativo e sem .old: o preço atual é o próprio preço cheio atual
                 precoCheio = precoAtual;
             }
         }
 
-        // Determina o Desconto Histórico da Steam e detecta reajustes bruscos de preço base
         int descontoHistoricoFinal = descontoHistoricoExplicitoPct;
         boolean estimado = false;
         boolean houveReajusteForte = false;
@@ -210,8 +184,6 @@ public class TesteIsoladoUsuario {
             estimado = true;
         }
 
-        // Se o menor preço histórico equivale a >85% off sobre o preço cheio atual
-        // ou diverge muito do desconto histórico explícito, houve aumento de preço base
         if (descontoEquivalenteVsPrecoNovo >= LIMIAR_DESCONTO_ANOMALO_PCT
                 || (descontoHistoricoExplicitoPct > 0
                 && Math.abs(descontoEquivalenteVsPrecoNovo - descontoHistoricoExplicitoPct) >= 15)) {
@@ -344,7 +316,7 @@ public class TesteIsoladoUsuario {
                 precoCheioExibido
         );
     }
-    //remove espaços do nome do jogo para fazer a pesquisa(vai ser usado mais futuramente)
+
     private static String normalizarEspacos(String texto) {
         if (texto == null) {
             return "";
@@ -353,7 +325,7 @@ public class TesteIsoladoUsuario {
                 .replaceAll("\\s+", " ")
                 .trim();
     }
-    //Converte o preço do jogo em número com ponto decimal
+
     public static BigDecimal parsePrecoBrl(String valor) {
         if (valor == null || valor.isBlank()) {
             return null;
@@ -377,7 +349,7 @@ public class TesteIsoladoUsuario {
         }
         return new BigDecimal(numeroBruto);
     }
-    //converte o desconto em número
+
     public static int descontoEmNumero(String valor) {
         if (valor == null || valor.isBlank()) {
             return 0;
@@ -388,6 +360,7 @@ public class TesteIsoladoUsuario {
         }
         return 0;
     }
+
     public static String transformarNomeEmLink(String nomeJogo) {
         if (nomeJogo == null || nomeJogo.isBlank()) {
             return "";
@@ -424,7 +397,13 @@ public class TesteIsoladoUsuario {
             String nome = (linkNome != null) ? linkNome.text().trim() : "Nome não encontrado";
             String chave = !dragId.isBlank() ? dragId : (linkNome != null ? linkNome.attr("href") : nome);
 
-            destino.putIfAbsent(chave, new JogoExtraido(chave, nome));
+            int descontoWishlistPct = 0;
+            Matcher mDesconto = PADRAO_DESCONTO.matcher(normalizarEspacos(item.text()));
+            if (mDesconto.find()) {
+                descontoWishlistPct = descontoEmNumero(mDesconto.group());
+            }
+
+            destino.putIfAbsent(chave, new JogoExtraido(chave, nome, descontoWishlistPct));
         }
     }
 }
