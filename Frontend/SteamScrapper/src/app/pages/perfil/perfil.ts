@@ -1,10 +1,9 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { CurrencyPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { UsuarioOfertasService } from '../../core/services/usuario-ofertas.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Jogo } from '../../models/jogo';
 
 @Component({
@@ -16,17 +15,29 @@ import { Jogo } from '../../models/jogo';
 })
 export class Perfil implements OnInit {
   private readonly ofertasService = inject(UsuarioOfertasService);
-  private router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  urlWishlist = 'https://store.steampowered.com/wishlist/id/Nyx_LL/?sort=discount';
+  linkSteamUsuario = '';
   jogos = signal<Jogo[]>([]);
   carregando = signal(false);
   erro = signal<string | null>(null);
 
+  ngOnInit(): void {
+    const usuario = this.authService.getUsuario() as
+      | (ReturnType<AuthService['getUsuario']> & { linkSteam?: string; linkPerfilSteam?: string })
+      | null;
+
+    this.linkSteamUsuario = (usuario?.linkSteam ?? usuario?.linkPerfilSteam ?? '').trim();
+
+    if (!this.linkSteamUsuario) {
+      this.erro.set('Link da Steam não encontrado no perfil do usuário.');
+    }
+  }
+
   buscarOfertas(): void {
-    const url = this.urlWishlist.trim();
-    if (!url) {
-      this.erro.set('Informe a URL da wishlist da Steam.');
+    if (!this.linkSteamUsuario) {
+      this.erro.set('Cadastre o link da Steam no seu perfil para buscar as ofertas.');
       return;
     }
 
@@ -34,24 +45,19 @@ export class Perfil implements OnInit {
     this.erro.set(null);
 
     this.ofertasService
-      .buscarOfertasWishlist(url)
+      .buscarOfertasWishlist(this.linkSteamUsuario)
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
-        next: (lista) => {
-          this.jogos.set(lista);
-        },
-        error: () => {
-          this.erro.set('Não foi possível carregar as ofertas. Verifique se o backend está rodando.');
-        },
+        next: (lista) => this.jogos.set(lista),
+        error: () =>
+          this.erro.set(
+            'Não foi possível carregar as ofertas. Verifique se o backend está rodando e se a wishlist é pública.'
+          ),
       });
   }
 
-  ngOnInit(): void {
-    // check auth, load user data, etc.
-  }
-
   logout(): void {
-    localStorage.removeItem('token');
+    this.authService.logout();
     this.router.navigate(['/']);
   }
 }

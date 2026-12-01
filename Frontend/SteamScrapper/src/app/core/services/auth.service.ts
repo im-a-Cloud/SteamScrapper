@@ -1,7 +1,8 @@
-import {Injectable, inject} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable, tap} from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export interface LoginRequest {
   email: string;
@@ -29,6 +30,8 @@ export class AuthService{
     private apiUrl = `${environment.apiUrl}/auth`;
     private readonly TOKEN_KEY = 'rpg_token';
     private readonly USER_KEY = 'rpg_user';
+    private readonly platformId = inject(PLATFORM_ID);
+    private readonly isBrowser = isPlatformBrowser(this.platformId);
 
     login(dados: LoginRequest): Observable<TokenResponse> {
     return this.http.post<TokenResponse>(`${this.apiUrl}/login`, dados).pipe(
@@ -47,10 +50,12 @@ export class AuthService{
   }
 
   getToken(): string | null {
+    if (!this.isBrowser) return null;
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
-  getUsuario(): { id: number; nome: string; email: string; linkPerfilSteam: string} | null {
+  getUsuario(): { id: number; nome: string; email: string; linkSteam: string } | null {
+    if (!this.isBrowser) return null;
     const raw = localStorage.getItem(this.USER_KEY);
     return raw ? JSON.parse(raw) : null;
   }

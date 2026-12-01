@@ -1,12 +1,5 @@
 <section class="ofertas-container">
   <div class="barra-busca">
-    <input
-      type="text"
-      [value]="urlWishlist"
-      (input)="urlWishlist = $any($event.target).value"
-      placeholder="URL da wishlist da Steam"
-      [disabled]="carregando()"
-    />
     <button type="button" (click)="buscarOfertas()" [disabled]="carregando()">
       {{ carregando() ? 'Analisando...' : 'Buscar ofertas' }}
     </button>
@@ -17,11 +10,11 @@
   }
 
   @if (carregando()) {
-    <p class="status">Raspeando wishlist e analisando histórico de preços...</p>
+    <p class="status">Raspando wishlist e analisando histórico de preços...</p>
   }
 
   @if (!carregando() && !erro() && jogos().length === 0) {
-    <p class="status">Nenhuma oferta carregada no momento.</p>
+    <p class="status">Nenhuma oferta no momento.</p>
   }
 
   <div class="grid-cards">
@@ -56,6 +49,9 @@
           <strong>
             {{ jogo.menorPrecoHistorico !== null ? (jogo.menorPrecoHistorico | currency:'BRL':'symbol':'1.2-2':'pt-BR') : 'N/D' }}
           </strong>
+          @if(jogo.precoAtual == jogo.menorPrecoHistorico) {
+            <span class="badge-alerta">Preço atual é o menor histórico!</span>
+          }
         </p>
 
         @if (jogo.reajustePreco) {
@@ -65,14 +61,9 @@
         <p class="diagnostico">{{ jogo.diagnostico }}</p>
 
         <footer class="acoes">
-          @if (jogo.urlJogoSteam) {
-            <a [href]="jogo.urlJogoSteam" target="_blank" rel="noopener noreferrer" class="btn-link">
-              Abrir na Steam
-            </a>
-          }
           @if (jogo.urlOferta) {
             <a [href]="jogo.urlOferta" target="_blank" rel="noopener noreferrer" class="btn-link secundario">
-              Ver oferta (ITAD)
+              Ver oferta (Steam)
             </a>
           }
         </footer>

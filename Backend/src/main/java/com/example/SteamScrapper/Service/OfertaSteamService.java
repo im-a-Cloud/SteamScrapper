@@ -89,6 +89,10 @@ public class OfertaSteamService {
      * Cenário 2: Lê a wishlist do Usuário da Steam
      */
     public List<ResultadoAnaliseJogo> analisarWishlistSteam(String urlWishlistSteam) {
+        String urlAlvo = normalizarUrlWishlistSteam(urlWishlistSteam);
+        if (urlAlvo.isBlank()) {
+            return List.of();
+        }
         Map<String, JogoWishlistExtraido> jogos = new LinkedHashMap<>();
 
         try (Playwright playwright = Playwright.create();
@@ -97,7 +101,7 @@ public class OfertaSteamService {
              )) {
 
             Page page = browser.newPage();
-            page.navigate(urlWishlistSteam, new Page.NavigateOptions().setWaitUntil(WaitUntilState.NETWORKIDLE));
+            page.navigate(urlAlvo, new Page.NavigateOptions().setWaitUntil(WaitUntilState.NETWORKIDLE));
             page.waitForSelector(
                     "[data-rfd-draggable-id^=WishlistItem-], [data-rfd-drag-handle-draggable-id^=WishlistItem-], .PE-3oq-yIvg-",
                     new Page.WaitForSelectorOptions().setTimeout(15000)
@@ -417,5 +421,34 @@ public class OfertaSteamService {
 
             destino.putIfAbsent(chave, new JogoWishlistExtraido(chave, nome, descontoWishlistPct));
         }
+    }
+    public String normalizarUrlWishlistSteam(String urlOuPerfilSteam) {
+        if (urlOuPerfilSteam == null || urlOuPerfilSteam.isBlank()) {
+            return "";
+        }
+
+        String limpo = urlOuPerfilSteam.trim();
+
+        if (limpo.contains("store.steampowered.com/wishlist/")) {
+            return limpo.contains("?")
+                    ? limpo
+                    : limpo.replaceAll("/+$", "") + "/?sort=discount";
+        }
+
+        Matcher perfilMatcher = Pattern
+                .compile("steamcommunity\\.com/profiles/(\\d+)", Pattern.CASE_INSENSITIVE)
+                .matcher(limpo);
+        if (perfilMatcher.find()) {
+            return "https://store.steampowered.com/wishlist/profiles/" + perfilMatcher.group(1) + "/?sort=discount";
+        }
+
+        Matcher idMatcher = Pattern
+                .compile("steamcommunity\\.com/id/([^/?#]+)", Pattern.CASE_INSENSITIVE)
+                .matcher(limpo);
+        if (idMatcher.find()) {
+            return "https://store.steampowered.com/wishlist/id/" + idMatcher.group(1) + "/?sort=discount";
+        }
+
+        return limpo;
     }
 }
