@@ -14,6 +14,7 @@ export interface RegisterRequest {
   senha: string;
   nome: string;
   linkSteam: string;
+  notificacoesEmail: boolean;
 }
 
 export interface TokenResponse {
@@ -22,6 +23,7 @@ export interface TokenResponse {
   email: string;
   nome: string;
   linkPerfilSteam: string;
+  notificacoesEmail?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -54,7 +56,7 @@ export class AuthService{
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
-  getUsuario(): { id: number; nome: string; email: string; linkSteam: string } | null {
+  getUsuario(): { id: number; nome: string; email: string; linkSteam: string, notificacoesEmail: boolean } | null {
     if (!this.isBrowser) return null;
     const raw = localStorage.getItem(this.USER_KEY);
     return raw ? JSON.parse(raw) : null;
@@ -70,7 +72,8 @@ export class AuthService{
       id: res.usuarioId,
       nome: res.nome,
       email: res.email,
-      linkSteam: res.linkPerfilSteam
+      linkSteam: res.linkPerfilSteam,
+      notificacoesEmail: res.notificacoesEmail
     }));
   }
 }

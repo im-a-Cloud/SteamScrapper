@@ -44,13 +44,14 @@
           }
         </div>
 
-        <p class="historico">
+        <p class="historico" [class.historico-destaque]="jogo.precoAtual !== null && jogo.menorPrecoHistorico !== null && jogo.precoAtual <= jogo.menorPrecoHistorico">
           Menor histórico:
           <strong>
             {{ jogo.menorPrecoHistorico !== null ? (jogo.menorPrecoHistorico | currency:'BRL':'symbol':'1.2-2':'pt-BR') : 'N/D' }}
           </strong>
-          @if(jogo.precoAtual == jogo.menorPrecoHistorico) {
-            <span class="badge-alerta">Preço atual é o menor histórico!</span>
+
+          @if (jogo.precoAtual !== null && jogo.menorPrecoHistorico !== null && jogo.precoAtual <= jogo.menorPrecoHistorico) {
+            <span class="badge-menor-historico">🔥 Menor preço histórico!</span>
           }
         </p>
 

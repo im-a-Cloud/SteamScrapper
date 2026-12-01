@@ -31,6 +31,7 @@ export class UsuarioOfertasService {
       precoCheioAtual: analise.precoCheioAtual,
       reajustePreco: analise.houveReajusteForte,
       diagnostico: analise.observacao,
+      duracaoPromo: analise.duracaoPromo,
     };
   }
 }

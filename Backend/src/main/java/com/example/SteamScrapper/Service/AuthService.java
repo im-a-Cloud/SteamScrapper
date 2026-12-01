@@ -37,6 +37,7 @@ public class AuthService {
         usuario.setSenhaUsuario(passwordEncoder.encode(dto.senha()));
         usuario.setNomeUsuario(dto.nome());
         usuario.setLinkPerfilSteam(dto.linkSteam());
+        usuario.setNotificacoesEmail(dto.notificacoesEmail());
         if (usuarioRepository.existsByEmailUsuario(dto.email())) {
             throw new BusinessException(HttpStatus.CONFLICT, "Email já cadastrado");
         }
@@ -51,7 +52,7 @@ public class AuthService {
 
         String token = jwtService.gerarToken(usuario.getId(), usuario.getEmailUsuario());
 
-        return new TokenResponseDTO(token, usuario.getId(), usuario.getEmailUsuario(), usuario.getNomeUsuario(), usuario.getLinkPerfilSteam());
+        return new TokenResponseDTO(token, usuario.getId(), usuario.getEmailUsuario(), usuario.getNomeUsuario(), usuario.getLinkPerfilSteam(), usuario.isNotificacoesEmail());
     }
 
     public TokenResponseDTO login(LoginRequestDTO dto) {
@@ -64,7 +65,7 @@ public class AuthService {
 
         String token = jwtService.gerarToken(usuario.getId(), usuario.getEmailUsuario());
 
-        return new TokenResponseDTO(token, usuario.getId(), usuario.getEmailUsuario(), usuario.getNomeUsuario(), usuario.getLinkPerfilSteam());
+        return new TokenResponseDTO(token, usuario.getId(), usuario.getEmailUsuario(), usuario.getNomeUsuario(), usuario.getLinkPerfilSteam(), usuario.isNotificacoesEmail());
     }
     public List<UsuarioResponseDTO> listarUsuarios() {
         return usuarioRepository.findAll()

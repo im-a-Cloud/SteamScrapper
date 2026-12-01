@@ -24,11 +24,16 @@ export class Cadastro implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private timeoutMensagem?: ReturnType<typeof setTimeout>;
 
-  novoUsuario = { nome: '', email: '', senha: '', linkSteam: '' };
+  novoUsuario = {
+    nome: '',
+    email: '',
+    senha: '',
+    linkSteam: '',
+    notificacoesEmail: false,
+  };  
   confirmarSenha: string | null = null;
 
   ngOnInit(): void {
-    console.log('ID do Uusário:', this.route.snapshot.paramMap.get('id'));
   }
 
   ngOnDestroy(): void {
@@ -53,7 +58,6 @@ export class Cadastro implements OnInit, OnDestroy {
   }
 
   cadastrarUsuario(): void {
-    console.log("entrou nesse caraio")
     if (!this.novoUsuario.nome?.trim()) {
       this.mostrarMensagem('⚠️ O nome é obrigatório!', 'error');
       return;
@@ -85,7 +89,8 @@ export class Cadastro implements OnInit, OnDestroy {
       nome: this.novoUsuario.nome,
       email: this.novoUsuario.email,
       senha: this.novoUsuario.senha,
-      linkSteam: this.novoUsuario.linkSteam
+      linkSteam: this.novoUsuario.linkSteam,
+      notificacoesEmail: this.novoUsuario.notificacoesEmail,
     };
 
     this.authService.registrar(dadosCadastro).subscribe({

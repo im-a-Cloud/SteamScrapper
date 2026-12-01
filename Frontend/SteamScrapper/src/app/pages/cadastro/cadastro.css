@@ -1,0 +1,179 @@
+.cadastro-container {
+  max-width: 440px;
+  margin: 48px auto;
+  padding: 32px 28px;
+  background-color: #161b22;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.cadastro-container h1 {
+  margin: 0 0 24px;
+  font-size: 1.65rem;
+  font-weight: 700;
+  text-align: center;
+  color: #f0f6fc;
+  letter-spacing: -0.02em;
+}
+
+.cadastro-container form {
+  display: flex;
+  flex-direction: column;
+}
+
+.cadastro-container label {
+  margin-top: 14px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #c9d1d9;
+}
+
+.cadastro-container input[type="text"],
+.cadastro-container input[type="email"],
+.cadastro-container input[type="url"],
+.cadastro-container input[type="password"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  font-size: 0.95rem;
+  color: #f0f6fc;
+  background-color: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cadastro-container input[type="text"]:focus,
+.cadastro-container input[type="email"]:focus,
+.cadastro-container input[type="url"]:focus,
+.cadastro-container input[type="password"]:focus {
+  border-color: #388bfd;
+  background-color: #11161d;
+  box-shadow: 0 0 0 3px rgba(56, 139, 253, 0.22);
+}
+
+.cadastro-container input.ng-invalid.ng-touched {
+  border-color: #f85149;
+}
+
+/* Checkbox e label de notificações alinhados lado a lado */
+.cadastro-container input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 16px;
+  margin-right: 10px;
+  accent-color: #2ea043;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.cadastro-container input[type="checkbox"] + label {
+  display: inline-block;
+  margin-top: 15px;
+  margin-bottom: 4px;
+  font-weight: 500;
+  color: #e6edf3;
+  cursor: pointer;
+}
+
+/* Se você quiser agrupar o checkbox e o label na mesma linha sem alterar o HTML,
+   pode usar grid/flex no form e posicionar #notificacoesEmail + label juntos */
+@supports selector(:has(*)) {
+  .cadastro-container form {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    column-gap: 10px;
+  }
+
+  .cadastro-container form > label:not([for="notificacoesEmail"]),
+  .cadastro-container form > input:not([type="checkbox"]),
+  .cadastro-container form > button {
+    grid-column: 1 / -1;
+  }
+
+  .cadastro-container form > input[type="checkbox"] {
+    grid-column: 1;
+    margin: 16px 0 4px;
+    align-self: center;
+  }
+
+  .cadastro-container form > label[for="notificacoesEmail"] {
+    grid-column: 2;
+    margin: 16px 0 4px;
+    align-self: center;
+  }
+}
+
+.cadastro-container button[type="submit"] {
+  margin-top: 22px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #238636, #2ea043);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 18px rgba(46, 160, 67, 0.28);
+}
+
+.cadastro-container button[type="submit"]:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 22px rgba(46, 160, 67, 0.38);
+}
+
+.cadastro-container button[type="submit"]:active {
+  transform: translateY(1px);
+}
+
+.mensagem {
+  margin-top: 16px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.mensagem.sucesso {
+  color: #7ee787;
+  background-color: rgba(46, 160, 67, 0.15);
+  border-color: rgba(63, 185, 80, 0.45);
+}
+
+.mensagem.erro {
+  color: #ffa198;
+  background-color: rgba(248, 81, 73, 0.15);
+  border-color: rgba(248, 81, 73, 0.45);
+}
+
+.link {
+  margin-top: 20px;
+  margin-bottom: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #8b949e;
+}
+
+.link a {
+  color: #58a6ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .cadastro-container {
+    margin: 20px 14px;
+    padding: 24px 18px;
+  }
+}

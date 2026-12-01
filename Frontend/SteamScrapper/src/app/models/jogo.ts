@@ -8,6 +8,7 @@ export type Jogo = {
   precoCheioAtual: number | null;
   reajustePreco: boolean;
   diagnostico: string;
+  duracaoPromo: string | null;
 };
 
 export interface AnalisePrecoSteamResponse {
@@ -20,6 +21,7 @@ export interface AnalisePrecoSteamResponse {
   descontoHistoricoEstimado: boolean;
   houveReajusteForte: boolean;
   observacao: string;
+  duracaoPromo: string | null;
 }
 
 export interface ResultadoAnaliseJogoResponse {

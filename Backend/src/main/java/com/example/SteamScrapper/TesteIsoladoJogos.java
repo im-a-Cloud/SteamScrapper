@@ -40,6 +40,7 @@ public class TesteIsoladoJogos {
                 + (analise.descontoHistoricoEstimado() ? " (estimado)" : " (explícito no HTML)"));
         System.out.println("Houve reajuste forte de preço? : " + (analise.houveReajusteForte() ? "SIM" : "NÃO"));
         System.out.println("Diagnóstico                    : " + analise.observacao());
+        System.out.println("Duração promoção               :"  + analise.duracaoPromo());
         if (analise.descontoHistoricoPct() > 0
                 && analise.descontoAtualPct() >= analise.descontoHistoricoPct()
                 && !analise.houveReajusteForte()) {

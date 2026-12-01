@@ -32,16 +32,21 @@
       name="senha"
       [(ngModel)]="novoUsuario.senha"
       required>
-
-    <label for="confirmarSenha">Confirmar Senha:</label>
+    <label for="confirmarSenha">Confirme a senha:</label>
     <input
       type="password"
       id="confirmarSenha"
       name="confirmarSenha"
       [(ngModel)]="confirmarSenha"
       required>
-
+    <input
+      type="checkbox"
+      id="notificacoesEmail"
+      name="notificacoesEmail"
+      [(ngModel)]="novoUsuario.notificacoesEmail">
+    <label for="notificacoesEmail">Receber notificações por email:</label>
     <button type="submit">Cadastrar</button>
+
   </form>
 
   <div *ngIf="mensagem" class="mensagem" [class]="tipoMensagem">

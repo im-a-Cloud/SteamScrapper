@@ -5,6 +5,7 @@ public record TokenResponseDTO(
         Long usuarioId,
         String email,
         String nome,
-        String linkPerfilSteam
+        String linkPerfilSteam,
+        boolean notificacoesEmail
 ) {
 }

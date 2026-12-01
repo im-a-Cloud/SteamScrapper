@@ -11,5 +11,6 @@ public record AnalisePrecoSteam(
         int descontoHistoricoPct,
         boolean descontoHistoricoEstimado,
         boolean houveReajusteForte,
-        String observacao
+        String observacao,
+        String duracaoPromo
 ) {}

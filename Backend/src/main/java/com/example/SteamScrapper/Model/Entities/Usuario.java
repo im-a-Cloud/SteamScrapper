@@ -32,4 +32,7 @@ public class Usuario extends AbstractModel {
     @NotBlank
     @Column(nullable = false)
     private String linkPerfilSteam;
+
+    @Column(name = "notificacoes_ligadas", nullable = false)
+    private boolean notificacoesEmail = false;
 }

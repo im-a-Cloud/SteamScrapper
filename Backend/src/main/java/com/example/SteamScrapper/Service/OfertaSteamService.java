@@ -186,6 +186,8 @@ public class OfertaSteamService {
         BigDecimal precoCheio = parsePrecoBrl(bruta.precoCheioExibido());
         BigDecimal menorHistorico = parsePrecoBrl(bruta.menorPrecoHistorico());
 
+        String promocaoDuracao = bruta.tempoRestante();
+
         int descontoAtualPct = descontoEmNumero(bruta.descontoAtual());
         int descontoHistoricoExplicitoPct = descontoEmNumero(bruta.descontoHistoricoExplicito());
 
@@ -236,7 +238,8 @@ public class OfertaSteamService {
                 descontoHistoricoFinal,
                 estimado,
                 houveReajusteForte,
-                observacao
+                observacao,
+                promocaoDuracao
         );
     }
 
