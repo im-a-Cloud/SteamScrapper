@@ -83,7 +83,7 @@ export class Cadastro implements OnInit, OnDestroy {
       return;
     }
 
-    this.mostrarMensagem('⏳ Cadastrando usuário...', 'info');
+    this.mostrarMensagem('Cadastrando usuário...', 'info');
 
     const dadosCadastro = {
       nome: this.novoUsuario.nome,
@@ -95,7 +95,7 @@ export class Cadastro implements OnInit, OnDestroy {
 
     this.authService.registrar(dadosCadastro).subscribe({
       next: () => {
-        this.mostrarMensagem('✅ Usuário cadastrado com sucesso!', 'success');
+        this.mostrarMensagem('Usuário cadastrado com sucesso!', 'success');
         this.router.navigate(['/login']);
       },
       error: (err: HttpErrorResponse) => {

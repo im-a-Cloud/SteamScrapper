@@ -51,7 +51,7 @@
           </strong>
 
           @if (jogo.precoAtual !== null && jogo.menorPrecoHistorico !== null && jogo.precoAtual <= jogo.menorPrecoHistorico) {
-            <span class="badge-menor-historico">🔥 Menor preço histórico!</span>
+            <span class="badge-menor-historico">Menor preço histórico!</span>
           }
         </p>
 
@@ -71,4 +71,17 @@
       </article>
     }
   </div>
+    @for (jogo of listaMenorPrecosHistoricos(); track  jogo.nome) {
+      <article class="card-jogo">
+        <header class="card-topo">
+          <h3>{{ jogo.nome }}</h3>
+          <span class="badge-desconto">-{{ jogo.descontoAtual }}%</span>
+        </header>
+        <div class="precos">
+          <strong class="preco-atual">
+            {{ jogo.precoAtual !== null ? (jogo.precoAtual | currency:'BRL':'symbol':'1.2-2':'pt-BR') : 'N/D' }}
+          </strong>
+        </div>
+      </article>
+    }
 </section>

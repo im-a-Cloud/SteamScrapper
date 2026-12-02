@@ -82,7 +82,7 @@
 }
 
 /* Se você quiser agrupar o checkbox e o label na mesma linha sem alterar o HTML,
-   pode usar grid/flex no form e posicionar #notificacoesEmail + label juntos */
+   pode usar grid/flex no form e posicionar #receberNotificacoes + label juntos */
 @supports selector(:has(*)) {
   .cadastro-container form {
     display: grid;
@@ -90,7 +90,7 @@
     column-gap: 10px;
   }
 
-  .cadastro-container form > label:not([for="notificacoesEmail"]),
+  .cadastro-container form > label:not([for="receberNotificacoes"]),
   .cadastro-container form > input:not([type="checkbox"]),
   .cadastro-container form > button {
     grid-column: 1 / -1;
@@ -102,7 +102,7 @@
     align-self: center;
   }
 
-  .cadastro-container form > label[for="notificacoesEmail"] {
+  .cadastro-container form > label[for="receberNotificacoes"] {
     grid-column: 2;
     margin: 16px 0 4px;
     align-self: center;
