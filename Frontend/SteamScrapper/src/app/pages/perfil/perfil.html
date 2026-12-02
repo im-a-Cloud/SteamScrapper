@@ -1,7 +1,18 @@
 <section class="ofertas-container">
   <div class="barra-busca">
-    <button type="button" (click)="buscarOfertas()" [disabled]="carregando()">
-      {{ carregando() ? 'Analisando...' : 'Buscar ofertas' }}
+    <button
+      type="button"
+      class="btn-buscar-ofertas"
+      (click)="onClique()"
+      [disabled]="carregando()">
+
+      <!-- Spinner só aparece durante o carregamento -->
+      @if (carregando()) {
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Buscando...</span>
+      } @else {
+        <span>🔍 Buscar Ofertas</span>
+      }
     </button>
   </div>
 

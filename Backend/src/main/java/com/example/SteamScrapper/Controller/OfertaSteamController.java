@@ -62,14 +62,17 @@ public class OfertaSteamController {
         // 👇 AQUI entra o StringBuilder — no lugar do loop de envio
         StringBuilder corpo = new StringBuilder("<h1>Ofertas</h1><ul>");
         for (Jogo jogo : jogos) {
-            corpo.append("<li>").append(jogo.getNome())
+            corpo.append("<li>")
+                    .append(jogo.getNome())
                     .append(" — R$ ").append(jogo.getPrecoAtual())
-                    .append(" (até ").append(jogo.getDuracaoPromo()).append(")</li>");
+                        .append(" (Tempo restante ").append(jogo.getDuracaoPromo()).append(")")
+                    .append(" — <a href=\"").append(jogo.getUrlJogoSteam()).append("\">Link na loja</a>")
+                    .append("</li>");
         }
         corpo.append("</ul>");
-
         boolean ok = emailService.enviarNotificacaoEmail(
                 usuario, "Ofertas do dia", corpo.toString());
+        corpo.append("</ul>");
 
         return ResponseEntity.ok(Map.of(
                 "total", jogos.size(),

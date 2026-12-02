@@ -14,4 +14,5 @@ public class Jogo extends AbstractModel{
     private String nome;
     private String precoAtual;
     private String duracaoPromo;
+    private String urlJogoSteam;
 }
